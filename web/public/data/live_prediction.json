@@ -1,79 +1,79 @@
 {
   "season": 2026,
-  "matchday": 11,
-  "predicted_at": "2026-11-23T21:02:21.771782+00:00",
+  "matchday": 12,
+  "predicted_at": "2026-11-30T20:44:34.056248+00:00",
   "matches": [
     {
-      "home": "SV Werder Bremen",
-      "away": "Borussia Mönchengladbach",
-      "pick": "3:1",
-      "kickoff": "Fri 27.11.2026 20:30",
-      "expected_xg": "2.96:0.90",
-      "injuries": "9:6"
-    },
-    {
-      "home": "1. FSV Mainz 05",
-      "away": "1. FC Union Berlin",
-      "pick": "1:1",
-      "kickoff": "Sat 28.11.2026 15:30",
-      "expected_xg": "1.61:0.60",
+      "home": "FC Bayern München",
+      "away": "SC Paderborn 07",
+      "pick": "3:2",
+      "kickoff": "Fri 04.12.2026 20:30",
+      "expected_xg": "3.48:0.94",
       "injuries": "0:0"
     },
     {
-      "home": "Hamburger SV",
-      "away": "FC Bayern München",
-      "pick": "1:2",
-      "kickoff": "Sat 28.11.2026 15:30",
-      "expected_xg": "1.07:2.67",
-      "injuries": "7:7"
+      "home": "RB Leipzig",
+      "away": "1. FSV Mainz 05",
+      "pick": "3:1",
+      "kickoff": "Sat 05.12.2026 15:30",
+      "expected_xg": "3.39:0.57",
+      "injuries": "0:0"
     },
     {
-      "home": "1. FC Köln",
-      "away": "SV 07 Elversberg",
-      "pick": "1:2",
-      "kickoff": "Sat 28.11.2026 15:30",
-      "expected_xg": "0.70:2.02",
-      "injuries": "0:3"
-    },
-    {
-      "home": "SC Paderborn 07",
-      "away": "FC Schalke 04",
-      "pick": "2:1",
-      "kickoff": "Sat 28.11.2026 15:30",
-      "expected_xg": "1.09:0.86",
-      "injuries": "3:5"
-    },
-    {
-      "home": "VfB Stuttgart",
-      "away": "Eintracht Frankfurt",
-      "pick": "1:1",
-      "kickoff": "Sat 28.11.2026 18:30",
-      "expected_xg": "1.69:0.76",
-      "injuries": "2:2"
+      "home": "Bayer 04 Leverkusen",
+      "away": "Borussia Mönchengladbach",
+      "pick": "3:1",
+      "kickoff": "Sat 05.12.2026 15:30",
+      "expected_xg": "2.53:1.42",
+      "injuries": "0:0"
     },
     {
       "home": "SC Freiburg",
-      "away": "RB Leipzig",
-      "pick": "2:2",
-      "kickoff": "Sun 29.11.2026 15:30",
-      "expected_xg": "2.20:1.59",
-      "injuries": "0:5"
+      "away": "TSG Hoffenheim",
+      "pick": "2:1",
+      "kickoff": "Sat 05.12.2026 15:30",
+      "expected_xg": "2.18:1.32",
+      "injuries": "0:0"
     },
     {
-      "home": "TSG Hoffenheim",
-      "away": "FC Augsburg",
-      "pick": "1:2",
-      "kickoff": "Sun 29.11.2026 17:30",
-      "expected_xg": "1.67:1.22",
-      "injuries": "0:6"
-    },
-    {
-      "home": "Borussia Dortmund",
-      "away": "Bayer 04 Leverkusen",
+      "home": "FC Augsburg",
+      "away": "1. FC Köln",
       "pick": "3:2",
-      "kickoff": "Sun 29.11.2026 19:30",
-      "expected_xg": "2.36:1.91",
-      "injuries": "5:3"
+      "kickoff": "Sat 05.12.2026 15:30",
+      "expected_xg": "2.50:1.01",
+      "injuries": "0:0"
+    },
+    {
+      "home": "1. FC Union Berlin",
+      "away": "Hamburger SV",
+      "pick": "1:2",
+      "kickoff": "Sat 05.12.2026 15:30",
+      "expected_xg": "1.64:1.53",
+      "injuries": "0:0"
+    },
+    {
+      "home": "Eintracht Frankfurt",
+      "away": "SV Werder Bremen",
+      "pick": "2:2",
+      "kickoff": "Sat 05.12.2026 18:30",
+      "expected_xg": "1.52:1.40",
+      "injuries": "0:0"
+    },
+    {
+      "home": "FC Schalke 04",
+      "away": "Borussia Dortmund",
+      "pick": "0:1",
+      "kickoff": "Sun 06.12.2026 15:30",
+      "expected_xg": "0.51:1.11",
+      "injuries": "0:0"
+    },
+    {
+      "home": "SV 07 Elversberg",
+      "away": "VfB Stuttgart",
+      "pick": "1:1",
+      "kickoff": "Sun 06.12.2026 17:30",
+      "expected_xg": "1.61:2.13",
+      "injuries": "0:0"
     }
   ]
 }
