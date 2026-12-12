@@ -1,5 +1,3 @@
-"""Feature engineering from match history (no data leakage)."""
-
 from __future__ import annotations
 
 from collections import defaultdict, deque
@@ -35,62 +33,50 @@ class TeamState:
     elo: float = INITIAL_ELO
     season_points: float = 0.0
     season_games: int = 0
-    season_gf: float = 0.0
-    season_ga: float = 0.0
     season_xgf: float = 0.0
-    season_xga: float = 0.0
-    career_points: float = 0.0
-    career_games: int = 0
     recent: deque = field(default_factory=lambda: deque(maxlen=FORM_WINDOW))
     recent_xg: deque = field(default_factory=lambda: deque(maxlen=FORM_WINDOW))
     extra_kickoffs: list[datetime] = field(default_factory=list)
 
 
+def _form_stats(team: TeamState) -> tuple[float, float, float]:
+    if not team.recent:
+        return 1.3, 1.3, 1.0
+    w_sum = pts = gf = ga = 0.0
+    for idx, (goals_for, goals_against) in enumerate(reversed(team.recent)):
+        w = 2.0 if idx < 3 else 1.0
+        w_sum += w
+        pts += w * _points(goals_for, goals_against)
+        gf += w * goals_for
+        ga += w * goals_against
+    return pts / w_sum, gf / w_sum, ga / w_sum
+
+
+def _xg_form(team: TeamState) -> tuple[float, float]:
+    if not team.recent_xg:
+        _, gf, ga = _form_stats(team)
+        return gf * GOAL_TO_XG, ga * GOAL_TO_XG
+    w_sum = xgf = xga = 0.0
+    for idx, (xg_for, xg_against) in enumerate(reversed(team.recent_xg)):
+        w = 2.0 if idx < 3 else 1.0
+        w_sum += w
+        xgf += w * xg_for
+        xga += w * xg_against
+    return xgf / w_sum, xga / w_sum
+
+
+def _extra_load(team: TeamState, kickoff: datetime) -> tuple[int, int]:
+    cutoff = kickoff - timedelta(days=14)
+    recent_kickoffs = [dt for dt in team.extra_kickoffs if cutoff <= dt < kickoff]
+    midweek = sum(1 for dt in recent_kickoffs if dt.weekday() <= 3)
+    return len(recent_kickoffs), midweek
+
+
 @dataclass
 class FeatureBuilder:
-    """Build pre-match features using only past information."""
-
     teams: dict[str, TeamState] = field(default_factory=lambda: defaultdict(TeamState))
-    last_match_dt: dict[str, datetime | None] = field(default_factory=dict)
-
-    def _team(self, name: str) -> TeamState:
-        return self.teams[normalize_team(name)]
-
-    def _form_stats(self, name: str) -> tuple[float, float, float]:
-        st = self._team(name)
-        if not st.recent:
-            return 1.3, 1.3, 1.0
-        items = list(st.recent)
-        w_sum = pts = gf = ga = 0.0
-        for idx, (g_for, g_against, _) in enumerate(reversed(items)):
-            w = 2.0 if idx < 3 else 1.0
-            w_sum += w
-            pts += w * _points(g_for, g_against)
-            gf += w * g_for
-            ga += w * g_against
-        return pts / w_sum, gf / w_sum, ga / w_sum
-
-    def _xg_form(self, name: str) -> tuple[float, float]:
-        st = self._team(name)
-        if not st.recent_xg:
-            _, gf, ga = self._form_stats(name)
-            return gf * GOAL_TO_XG, ga * GOAL_TO_XG
-        items = list(st.recent_xg)
-        w_sum = xgf = xga = 0.0
-        for idx, (xg_for, xg_against) in enumerate(reversed(items)):
-            w = 2.0 if idx < 3 else 1.0
-            w_sum += w
-            xgf += w * xg_for
-            xga += w * xg_against
-        return xgf / w_sum, xga / w_sum
-
-    def _load_stats(self, name: str, kickoff: datetime) -> tuple[int, int, int]:
-        st = self._team(name)
-        cutoff = kickoff - timedelta(days=14)
-        extra_14d = sum(1 for dt in st.extra_kickoffs if cutoff <= dt < kickoff)
-        european_14d = 0  # reserved when European competition data is available
-        midweek = sum(1 for dt in st.extra_kickoffs if cutoff <= dt < kickoff and dt.weekday() <= 3)
-        return extra_14d, european_14d, midweek
+    last_match_dt: dict[str, datetime] = field(default_factory=dict)
+    aux_cursor: int = 0
 
     def snapshot(
         self,
@@ -103,11 +89,11 @@ class FeatureBuilder:
         away_injuries: int = 0,
     ) -> dict[str, float]:
         home, away = normalize_team(home), normalize_team(away)
-        h, a = self._team(home), self._team(away)
-        h_form_pts, h_gf, h_ga = self._form_stats(home)
-        a_form_pts, a_gf, a_ga = self._form_stats(away)
-        h_xgf, h_xga = self._xg_form(home)
-        a_xgf, a_xga = self._xg_form(away)
+        h, a = self.teams[home], self.teams[away]
+        h_form_pts, h_gf, h_ga = _form_stats(h)
+        a_form_pts, a_gf, a_ga = _form_stats(a)
+        h_xgf, h_xga = _xg_form(h)
+        a_xgf, a_xga = _xg_form(a)
 
         h_ppg_season = h.season_points / h.season_games if h.season_games else 1.3
         a_ppg_season = a.season_points / a.season_games if a.season_games else 1.3
@@ -116,8 +102,8 @@ class FeatureBuilder:
 
         h_rest = self._rest_days(home, kickoff)
         a_rest = self._rest_days(away, kickoff)
-        h_extra, h_euro, h_mid = self._load_stats(home, kickoff)
-        a_extra, a_euro, a_mid = self._load_stats(away, kickoff)
+        h_extra, h_mid = _extra_load(h, kickoff)
+        a_extra, a_mid = _extra_load(a, kickoff)
 
         elo_home_adj = h.elo + HOME_ELO_ADV
         return {
@@ -153,7 +139,6 @@ class FeatureBuilder:
         }
 
     def _rest_days(self, team: str, kickoff: datetime) -> float:
-        team = normalize_team(team)
         prev = self.last_match_dt.get(team)
         if prev is None:
             return 7.0
@@ -178,10 +163,7 @@ class FeatureBuilder:
                 st.elo = INITIAL_ELO + ELO_SEASON_SHRINK * (st.elo - INITIAL_ELO)
                 st.season_points = 0.0
                 st.season_games = 0
-                st.season_gf = 0.0
-                st.season_ga = 0.0
                 st.season_xgf = 0.0
-                st.season_xga = 0.0
                 st.extra_kickoffs = []
                 st.recent.clear()
                 st.recent_xg.clear()
@@ -189,7 +171,7 @@ class FeatureBuilder:
         hx = home_xg if home_xg is not None else home_goals * GOAL_TO_XG
         ax = away_xg if away_xg is not None else away_goals * GOAL_TO_XG
 
-        h, a = self._team(home), self._team(away)
+        h, a = self.teams[home], self.teams[away]
         hp = _points(home_goals, away_goals)
         ap = _points(away_goals, home_goals)
 
@@ -199,13 +181,8 @@ class FeatureBuilder:
         ):
             st.season_points += pts
             st.season_games += 1
-            st.season_gf += gf
-            st.season_ga += ga
             st.season_xgf += xgf
-            st.season_xga += xga
-            st.career_points += pts
-            st.career_games += 1
-            st.recent.append((gf, ga, pts))
+            st.recent.append((gf, ga))
             st.recent_xg.append((xgf, xga))
 
         exp_home = _expected_score(h.elo + HOME_ELO_ADV, a.elo)
@@ -228,24 +205,20 @@ class FeatureBuilder:
         *,
         is_european: bool = False,
     ) -> None:
-        """Cup/Europe: workload + lighter form update (weight 0.45)."""
         home, away = normalize_team(home), normalize_team(away)
         weight = 0.65 if is_european else 0.45
-        h, a = self._team(home), self._team(away)
+        h, a = self.teams[home], self.teams[away]
         hx, ax = home_goals * GOAL_TO_XG * weight, away_goals * GOAL_TO_XG * weight
 
-        h.recent.append((int(round(home_goals * weight)), int(round(away_goals * weight)), 0.0))
-        a.recent.append((int(round(away_goals * weight)), int(round(home_goals * weight)), 0.0))
+        h.recent.append((int(round(home_goals * weight)), int(round(away_goals * weight))))
+        a.recent.append((int(round(away_goals * weight)), int(round(home_goals * weight))))
         h.recent_xg.append((hx, ax))
         a.recent_xg.append((ax, hx))
         h.extra_kickoffs.append(kickoff)
         a.extra_kickoffs.append(kickoff)
 
-        prev_h, prev_a = self.last_match_dt.get(home), self.last_match_dt.get(away)
-        if prev_h is None or kickoff > prev_h:
-            self.last_match_dt[home] = kickoff
-        if prev_a is None or kickoff > prev_a:
-            self.last_match_dt[away] = kickoff
+        for team in (home, away):
+            self.last_match_dt[team] = max(kickoff, self.last_match_dt.get(team, kickoff))
 
 
 FEATURE_COLUMNS = [

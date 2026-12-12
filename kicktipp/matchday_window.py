@@ -1,5 +1,3 @@
-"""When the next matchday may be predicted (once per matchday, before kickoff)."""
-
 from __future__ import annotations
 
 import json
@@ -22,8 +20,7 @@ def _load_saved_prediction() -> dict | None:
         return None
 
 
-def upcoming_matchday_bundle() -> dict:
-    """Next matchday with unfinished fixtures (current or next API group)."""
+def _upcoming_matchday_bundle() -> dict:
     raw = get_matchday_matches()
     upcoming_rows = [upcoming_row(m) for m in raw if not m.get("matchIsFinished")]
     if not upcoming_rows:
@@ -52,45 +49,23 @@ def upcoming_matchday_bundle() -> dict:
     }
 
 
-def prediction_gate(*, strict_monday: bool = False, ignore_saved: bool = False) -> dict:
-    """
-    Rules:
-    - Only the immediate next matchday (from OpenLigaDB).
-    - Not after the first kickoff of that matchday.
-    - At most one saved prediction per matchday (live_prediction.json).
-    - optional strict_monday: button only on Mondays (before kickoff).
-    """
-    bundle = upcoming_matchday_bundle()
-    now = datetime.now()
-    first_ko = datetime.fromisoformat(bundle["first_kickoff"])
+def prediction_gate() -> dict:
+    bundle = _upcoming_matchday_bundle()
     saved = _load_saved_prediction()
-
     reasons: list[str] = []
-    allowed = True
 
-    if now >= first_ko:
-        allowed = False
+    if datetime.now() >= datetime.fromisoformat(bundle["first_kickoff"]):
         reasons.append("Der Spieltag hat bereits begonnen.")
 
-    if not ignore_saved and saved and saved.get("matchday") == bundle["matchday"]:
-        allowed = False
+    if saved and saved.get("matchday") == bundle["matchday"]:
         reasons.append(
             f"Spieltag {bundle['matchday']} wurde bereits vorhergesagt "
             f"(Stand: {saved.get('predicted_at', '?')})."
         )
 
-    if strict_monday and now.weekday() != 0:
-        allowed = False
-        reasons.append("Vorhersage ist nur montags möglich (nächster Freitags-Spieltag).")
-
-    # Typical BL rhythm: predict from Mon until first kickoff (Fri–Sun)
-    if allowed and now.weekday() > 3 and now.date() < first_ko.date():
-        pass  # Thu ok; Fri before KO still ok until first_ko check
-
-    message = "Vorhersage möglich." if allowed else " ".join(reasons)
     return {
-        "allowed": allowed,
-        "message": message,
+        "allowed": not reasons,
+        "message": " ".join(reasons) or "Vorhersage möglich.",
         "upcoming": bundle,
         "saved_prediction_matchday": saved.get("matchday") if saved else None,
     }

@@ -1,11 +1,8 @@
-"""Normalize club names across data sources."""
-
 from __future__ import annotations
 
 import re
 import unicodedata
 
-# OpenLigaDB / football-data / Transfermarkt
 ALIASES: dict[str, str] = {
     "m'gladbach": "Borussia Mönchengladbach",
     "monchengladbach": "Borussia Mönchengladbach",
@@ -21,6 +18,7 @@ ALIASES: dict[str, str] = {
     "frankfurt": "Eintracht Frankfurt",
     "freiburg": "SC Freiburg",
     "hoffenheim": "TSG Hoffenheim",
+    "tsg 1899 hoffenheim": "TSG Hoffenheim",
     "mainz": "1. FSV Mainz 05",
     "mainz 05": "1. FSV Mainz 05",
     "union berlin": "1. FC Union Berlin",
@@ -48,20 +46,15 @@ ALIASES: dict[str, str] = {
 def _strip(s: str) -> str:
     s = unicodedata.normalize("NFKD", s)
     s = "".join(c for c in s if not unicodedata.combining(c))
-    s = re.sub(r"[^a-z0-9]+", " ", s.lower()).strip()
-    return s
+    return re.sub(r"[^a-z0-9]+", " ", s.lower()).strip()
+
+
+CANONICAL_BY_KEY = {
+    _strip(name): canonical for alias, canonical in ALIASES.items() for name in (alias, canonical)
+}
 
 
 def normalize_team(name: str) -> str:
     if not name:
         return name
-    key = _strip(name)
-    for fragment, canonical in ALIASES.items():
-        if _strip(fragment) == key:
-            return canonical
-    if key in {_strip(v) for v in ALIASES.values()}:
-        return name.strip()
-    hit = ALIASES.get(key)
-    if hit:
-        return hit
-    return name.strip()
+    return CANONICAL_BY_KEY.get(_strip(name), name.strip())

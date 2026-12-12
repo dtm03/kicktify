@@ -1,6 +1,4 @@
 #!/usr/bin/env python
-"""CLI: predict scores for the next Bundesliga matchday."""
-
 from __future__ import annotations
 
 import argparse
@@ -37,7 +35,7 @@ def main() -> None:
 
     seasons = tuple(range(args.seasons[0], args.seasons[1]))
     print(f"Training on seasons {seasons[0]}–{seasons[-1]} (first run may take a few minutes).")
-    p = BundesligaPredictor(seasons=seasons, model_backend=args.backend, use_dixon_coles=False)
+    p = BundesligaPredictor(seasons=seasons, model_backend=args.backend)
     p.fit()
     tips = p.predict_next_matchday()
 

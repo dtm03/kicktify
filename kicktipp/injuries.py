@@ -1,5 +1,3 @@
-"""Bundesliga injury list (Transfermarkt, cached)."""
-
 from __future__ import annotations
 
 import json
@@ -24,12 +22,13 @@ def fetch_injury_counts() -> dict[str, int]:
         if age_h < CACHE_HOURS:
             return {normalize_team(k): int(v) for k, v in json.loads(cache.read_text(encoding="utf-8")).items()}
 
-    html = requests.get(
+    response = requests.get(
         URL,
         timeout=60,
         headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120"},
-    ).text
-    soup = BeautifulSoup(html, "html.parser")
+    )
+    response.raise_for_status()
+    soup = BeautifulSoup(response.text, "html.parser")
     counts: dict[str, int] = {}
     for tr in soup.select("table.items tr.odd, table.items tr.even"):
         club = None
@@ -42,10 +41,12 @@ def fetch_injury_counts() -> dict[str, int]:
             name = normalize_team(club)
             counts[name] = counts.get(name, 0) + 1
 
+    if not counts:
+        raise RuntimeError("Transfermarkt returned no injury table.")
+
     cache.write_text(json.dumps(counts, ensure_ascii=False, indent=2), encoding="utf-8")
     return counts
 
 
 def injury_penalty(injury_count: int) -> float:
-    """Mild penalty for many listed injuries (big clubs often have long lists)."""
     return max(0.92, 1.0 - 0.008 * max(injury_count - 5, 0))

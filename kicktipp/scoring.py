@@ -1,73 +1,47 @@
-"""Turn expected goals into Kicktipp score picks (fewer draw floods, clearer favourites)."""
-
 from __future__ import annotations
 
 import numpy as np
 
 
-def blend_goal_expectation(
+def _blend_goal_expectation(
     model_lam: float,
     form_goals_pg: float,
     form_xg_pg: float,
-    *,
-    elo_diff_signed: float,
+    elo_advantage: float,
 ) -> float:
-    """Blend model output with recent scoring (form weighted above old seasons)."""
     lam = 0.45 * model_lam + 0.25 * form_goals_pg + 0.15 * form_xg_pg
-    lam += 0.15 * form_goals_pg  # extra weight on recent goals
-    if elo_diff_signed > 0:
-        lam *= 1.0 + min(0.12, elo_diff_signed / 2400.0)
-    elif elo_diff_signed < 0:
-        lam *= 1.0 - min(0.10, abs(elo_diff_signed) / 2600.0)
-    return float(lam)
+    lam += 0.15 * form_goals_pg
+    if elo_advantage > 0:
+        lam *= 1.0 + min(0.12, elo_advantage / 2400.0)
+    elif elo_advantage < 0:
+        lam *= 1.0 - min(0.10, abs(elo_advantage) / 2600.0)
+    return lam
 
 
-def kicktipp_score(
-    lam_h: float,
-    lam_a: float,
-    *,
-    elo_diff: float,
-    home_form_gf: float,
-    away_form_gf: float,
-    home_form_xgf: float,
-    away_form_xgf: float,
-    home_season_ppg: float,
-    away_season_ppg: float,
-    home_form_pts: float,
-    away_form_pts: float,
-) -> tuple[int, int]:
-    lam_h = blend_goal_expectation(lam_h, home_form_gf, home_form_xgf, elo_diff_signed=elo_diff)
-    lam_a = blend_goal_expectation(lam_a, away_form_gf, away_form_xgf, elo_diff_signed=-elo_diff)
+def kicktipp_score(lam_h: float, lam_a: float, feats: dict[str, float]) -> tuple[int, int]:
+    elo_diff = feats["elo_diff"]
+    lam_h = _blend_goal_expectation(lam_h, feats["home_form_gf"], feats["home_form_xgf"], elo_diff)
+    lam_a = _blend_goal_expectation(lam_a, feats["away_form_gf"], feats["away_form_xgf"], -elo_diff)
 
     gh = int(np.clip(round(lam_h), 0, 5))
     ga = int(np.clip(round(lam_a), 0, 5))
 
-    # Do not let home advantage override a clear away favourite in the model
-    if lam_a > lam_h + 0.18 and gh > ga:
-        gh, ga = ga, gh
-    elif lam_h > lam_a + 0.18 and ga > gh:
-        gh, ga = ga, gh
+    if (lam_a > lam_h + 0.18 and gh > ga) or (lam_h > lam_a + 0.18 and ga > gh):
+        return ga, gh
+    if gh != ga:
+        return gh, ga
 
-    if gh == ga:
-        table_edge = (home_season_ppg - away_season_ppg) * 130.0
-        form_pts_edge = (home_form_pts - away_form_pts) * 90.0
-        form_goals_edge = (home_form_gf - away_form_gf) * 70.0
-        edge = 0.20 * elo_diff + 0.45 * table_edge + 0.25 * form_pts_edge + 0.10 * form_goals_edge
-        tight_match = (
-            lam_h < 1.45
-            and lam_a < 1.45
-            and abs(home_season_ppg - away_season_ppg) < 0.35
-            and abs(edge) < 35
-        )
-        if tight_match:
-            return gh, ga
-        if edge > 40:
-            gh = min(gh + 1, 5)
-        elif edge < -40:
-            ga = min(ga + 1, 5)
-        elif edge > 12:
-            gh = min(gh + 1, 5)
-        elif edge < -12:
-            ga = min(ga + 1, 5)
+    ppg_diff = feats["home_season_ppg"] - feats["away_season_ppg"]
+    table_edge = ppg_diff * 130.0
+    form_pts_edge = (feats["home_form_pts"] - feats["away_form_pts"]) * 90.0
+    form_goals_edge = (feats["home_form_gf"] - feats["away_form_gf"]) * 70.0
+    edge = 0.20 * elo_diff + 0.45 * table_edge + 0.25 * form_pts_edge + 0.10 * form_goals_edge
 
+    is_tight_match = lam_h < 1.45 and lam_a < 1.45 and abs(ppg_diff) < 0.35 and abs(edge) < 35
+    if is_tight_match:
+        return gh, ga
+    if edge > 12:
+        return min(gh + 1, 5), ga
+    if edge < -12:
+        return gh, min(ga + 1, 5)
     return gh, ga

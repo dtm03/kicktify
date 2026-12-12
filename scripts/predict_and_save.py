@@ -1,6 +1,4 @@
 #!/usr/bin/env python
-"""Predict next matchday and write web/public/data/live_prediction.json."""
-
 from __future__ import annotations
 
 import argparse
@@ -10,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from kicktipp.backtest import save_live_prediction  # noqa: E402
+from kicktipp.backtest import save_live_prediction
 
 
 def main() -> None:

@@ -45,70 +45,13 @@
   line-height: 1.35;
 }
 
-/* ---------- live panel ---------- */
-.livePanel {
-  padding: 1.5rem 2.5rem;
-  border-bottom: 1px solid var(--line);
-  background: var(--green-2);
-  animation: wipeIn 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-
-.liveHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.liveHead h2 {
-  font-size: 1.4rem;
-}
-
-.close {
-  cursor: pointer;
-  border: 1px solid var(--line);
-  background: transparent;
-  color: var(--muted);
-  border-radius: 999px;
-  width: 2.25rem;
-  height: 2.25rem;
-}
-
-.matchList {
-  list-style: none;
-  margin: 0.75rem 0 0;
-  padding: 0;
-  max-width: 56rem;
-}
-
-.matchList li {
-  display: grid;
-  grid-template-columns: 10rem 1fr auto auto;
-  gap: 0.75rem;
-  align-items: center;
-  padding: 0.55rem 0;
-  border-bottom: 1px solid var(--line);
-}
-
-@keyframes wipeIn {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-
-/* ---------- layout: matchdays left, stats right ---------- */
 .layout {
   --page-pad: clamp(1rem, 2.25vw, 2rem);
   display: grid;
   grid-template-columns: minmax(0, 1.9fr) minmax(16rem, 0.72fr);
-  grid-template-rows: clamp(0.35rem, 3.5vh, 2.25rem) auto clamp(
-      0.35rem,
-      3.5vh,
-      2.25rem
-    ) auto;
+  grid-template-rows:
+    clamp(0.35rem, 3.5vh, 2.25rem) auto clamp(0.35rem, 3.5vh, 2.25rem)
+    auto;
   align-items: stretch;
   column-gap: 1.35rem;
   row-gap: 0;
@@ -341,7 +284,6 @@
   color: var(--coral);
 }
 
-/* ---------- stats (right) ---------- */
 .side {
   grid-column: 2;
   grid-row: 4;
@@ -447,7 +389,6 @@
   letter-spacing: -0.03em;
 }
 
-/* ---------- baseline comparison ---------- */
 .baselinePanel {
   padding: 0.95rem 0.85rem;
   border-radius: 18px;
@@ -543,20 +484,7 @@
   font-size: 0.85rem;
   margin: 0;
 }
-.pick {
-  font-weight: 700;
-  color: var(--lime);
-}
-.time {
-  color: var(--muted);
-  font-size: 0.8rem;
-}
-.teams {
-  font-weight: 600;
-  color: var(--silver);
-}
 
-/* ---------- tablets + phones ---------- */
 @media (max-width: 1000px) {
   .layout {
     grid-template-columns: 1fr;
@@ -731,12 +659,6 @@
     border-radius: 16px;
   }
 
-  .matchList li {
-    grid-template-columns: 1fr;
-    gap: 0.25rem;
-  }
-
-  .livePanel,
   .error {
     padding-left: 1rem;
     padding-right: 1rem;
@@ -851,8 +773,5 @@
 @media (prefers-reduced-motion: reduce) {
   .feed {
     scroll-behavior: auto;
-  }
-  .livePanel {
-    animation: none !important;
   }
 }

@@ -1,7 +1,6 @@
-"""Training and prediction (Poisson or XGBoost + optional Dixon–Coles)."""
-
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 from typing import Literal
 
@@ -12,10 +11,8 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
 from .dixon_coles import fit_rho
-from .scoring import kicktipp_score
 from .extra_fixtures import load_auxiliary_fixtures
 from .features import FEATURE_COLUMNS, FeatureBuilder
-from .team_names import normalize_team
 from .football_data_xg import load_all_xg, lookup_xg
 from .injuries import fetch_injury_counts, injury_penalty
 from .openliga import (
@@ -25,9 +22,10 @@ from .openliga import (
     match_row,
     upcoming_row,
 )
+from .scoring import kicktipp_score
+from .team_names import normalize_team
 
 DEFAULT_SEASONS = tuple(range(2023, 2027))
-MAX_GOALS_DISPLAY = 5
 ModelBackend = Literal["poisson", "xgboost"]
 
 
@@ -86,63 +84,38 @@ class BundesligaPredictor:
         return df
 
     def _replay_aux_until(self, builder: FeatureBuilder, until: pd.Timestamp) -> None:
-        if self.aux_fixtures is None or self.aux_fixtures.empty:
-            return
-        if not hasattr(builder, "_aux_cursor"):
-            builder._aux_cursor = 0  # noqa: SLF001
-        i = builder._aux_cursor  # noqa: SLF001
         aux = self.aux_fixtures
-        while i < len(aux) and aux.iloc[i]["datetime"] < until:
-            r = aux.iloc[i]
+        if aux is None:
+            return
+        while builder.aux_cursor < len(aux) and aux.iloc[builder.aux_cursor]["datetime"] < until:
+            r = aux.iloc[builder.aux_cursor]
             builder.observe_auxiliary(
                 r["home_team"],
                 r["away_team"],
                 int(r["home_goals"]),
                 int(r["away_goals"]),
                 r["datetime"],
-                is_european=bool(r.get("is_european")),
+                is_european=bool(r["is_european"]),
             )
-            i += 1
-        builder._aux_cursor = i  # noqa: SLF001
+            builder.aux_cursor += 1
 
-    def build_training_set(self, df: pd.DataFrame | None = None) -> pd.DataFrame:
+    def _replay_features(self, builder: FeatureBuilder, df: pd.DataFrame) -> Iterator[dict[str, float]]:
         if self.xg_history is None:
             self.load_supplementary()
-        df = df if df is not None else self.load_history()
-        builder = FeatureBuilder()
-        builder._aux_cursor = 0  # noqa: SLF001
-        records: list[dict] = []
         current_season = None
-        xg_df = self.xg_history if self.xg_history is not None else pd.DataFrame()
 
         for _, r in df.iterrows():
-            season = r["season"]
-            new_season = current_season is not None and season != current_season
+            new_season = current_season is not None and r["season"] != current_season
             if new_season:
-                builder._aux_cursor = 0  # noqa: SLF001
-            current_season = season
+                builder.aux_cursor = 0
+            current_season = r["season"]
             self._replay_aux_until(builder, r["datetime"])
 
-            xg_pair = lookup_xg(xg_df, r["datetime"], r["home_team"], r["away_team"])
-            home_inj = away_inj = 0
-            feats = builder.snapshot(
-                r["home_team"],
-                r["away_team"],
-                r["datetime"],
-                int(r["weekday"]),
-                home_injuries=home_inj,
-                away_injuries=away_inj,
-            )
-            row = {
-                **feats,
-                "home_goals": r["home_goals"],
-                "away_goals": r["away_goals"],
-                "season": int(season),
-            }
-            records.append(row)
+            yield builder.snapshot(r["home_team"], r["away_team"], r["datetime"], int(r["weekday"]))
 
-            home_xg = xg_pair[0] if xg_pair else None
-            away_xg = xg_pair[1] if xg_pair else None
+            home_xg, away_xg = lookup_xg(
+                self.xg_history, r["datetime"], r["home_team"], r["away_team"]
+            ) or (None, None)
             builder.observe(
                 r["home_team"],
                 r["away_team"],
@@ -154,64 +127,40 @@ class BundesligaPredictor:
                 away_xg=away_xg,
             )
 
-        self.builder = builder
-        return pd.DataFrame(records)
-
-    def fit(self, df: pd.DataFrame | None = None) -> "BundesligaPredictor":
-        train = self.build_training_set(df)
-        x = train[FEATURE_COLUMNS].astype(float).fillna(0.0)
+    def fit(self, df: pd.DataFrame | None = None) -> BundesligaPredictor:
+        train = df if df is not None else self.load_history()
+        self.builder = FeatureBuilder()
+        feats = pd.DataFrame(self._replay_features(self.builder, train))
+        x = feats[FEATURE_COLUMNS].astype(float).fillna(0.0)
+        seasons = train["season"].to_numpy()
+        max_season = seasons.max()
+        weights = np.where(
+            seasons == max_season,
+            1.0,
+            np.where(seasons == max_season - 1, 0.55, 0.22),
+        )
+        home_goals = train["home_goals"].to_numpy()
+        away_goals = train["away_goals"].to_numpy()
         self.home_model = self._make_pipeline()
         self.away_model = self._make_pipeline()
-        max_season = int(train["season"].max())
-        weights = np.where(
-            train["season"] == max_season,
-            1.0,
-            np.where(train["season"] == max_season - 1, 0.55, 0.22),
-        )
-        self.home_model.fit(x, train["home_goals"], reg__sample_weight=weights)
-        self.away_model.fit(x, train["away_goals"], reg__sample_weight=weights)
+        self.home_model.fit(x, home_goals, reg__sample_weight=weights)
+        self.away_model.fit(x, away_goals, reg__sample_weight=weights)
 
-        lam_h = self.home_model.predict(x)
-        lam_a = self.away_model.predict(x)
         if self.use_dixon_coles:
             self.dixon_coles_rho = fit_rho(
-                lam_h,
-                lam_a,
-                train["home_goals"].to_numpy(),
-                train["away_goals"].to_numpy(),
+                self.home_model.predict(x),
+                self.away_model.predict(x),
+                home_goals,
+                away_goals,
             )
         return self
 
-    def _clip_lambdas(self, lam_h: float, lam_a: float) -> tuple[float, float]:
-        lam_h = float(np.clip(lam_h, 0.25, 3.5))
-        lam_a = float(np.clip(lam_a, 0.15, 3.0))
+    def expected_goals(self, x: pd.DataFrame) -> tuple[float, float]:
+        if self.home_model is None or self.away_model is None:
+            raise RuntimeError("Model not trained — call .fit() first.")
+        lam_h = float(np.clip(float(self.home_model.predict(x)[0]), 0.25, 3.5))
+        lam_a = float(np.clip(float(self.away_model.predict(x)[0]), 0.15, 3.0))
         return lam_h, lam_a
-
-    def _apply_injuries(self, home: str, away: str, lam_h: float, lam_a: float) -> tuple[float, float]:
-        if not self.injury_counts:
-            try:
-                self.injury_counts = fetch_injury_counts()
-            except Exception:
-                return lam_h, lam_a
-        hi = self.injury_counts.get(normalize_team(home), 0)
-        ai = self.injury_counts.get(normalize_team(away), 0)
-        return lam_h * injury_penalty(hi), lam_a * injury_penalty(ai)
-
-    def _score_from_lambdas(self, lam_h: float, lam_a: float, feats: dict[str, float]) -> tuple[int, int]:
-        gh, ga = kicktipp_score(
-            lam_h,
-            lam_a,
-            elo_diff=float(feats["elo_diff"]),
-            home_form_gf=float(feats["home_form_gf"]),
-            away_form_gf=float(feats["away_form_gf"]),
-            home_form_xgf=float(feats["home_form_xgf"]),
-            away_form_xgf=float(feats["away_form_xgf"]),
-            home_season_ppg=float(feats["home_season_ppg"]),
-            away_season_ppg=float(feats["away_season_ppg"]),
-            home_form_pts=float(feats["home_form_pts"]),
-            away_form_pts=float(feats["away_form_pts"]),
-        )
-        return min(gh, MAX_GOALS_DISPLAY), min(ga, MAX_GOALS_DISPLAY)
 
     def _upcoming_matches(self) -> list[dict]:
         raw = get_matchday_matches()
@@ -228,13 +177,13 @@ class BundesligaPredictor:
         return upcoming
 
     def predict_next_matchday(self) -> pd.DataFrame:
-        if self.home_model is None or self.away_model is None or self.builder is None:
+        if self.builder is None:
             raise RuntimeError("Model not trained — call .fit() first.")
 
         try:
             self.injury_counts = fetch_injury_counts()
-        except Exception:
-            pass
+        except Exception as error:
+            print(f"Injury data unavailable, predicting without it: {error}")
 
         matches = self._upcoming_matches()
         if not matches:
@@ -256,11 +205,10 @@ class BundesligaPredictor:
                 away_injuries=ai,
             )
             x = pd.DataFrame([feats])[FEATURE_COLUMNS].astype(float)
-            lam_h = float(self.home_model.predict(x)[0])
-            lam_a = float(self.away_model.predict(x)[0])
-            lam_h, lam_a = self._clip_lambdas(lam_h, lam_a)
-            lam_h, lam_a = self._apply_injuries(home, away, lam_h, lam_a)
-            gh, ga = self._score_from_lambdas(lam_h, lam_a, feats)
+            lam_h, lam_a = self.expected_goals(x)
+            lam_h *= injury_penalty(hi)
+            lam_a *= injury_penalty(ai)
+            gh, ga = kicktipp_score(lam_h, lam_a, feats)
             rows.append(
                 {
                     "Matchday": m["matchday"],
@@ -273,43 +221,19 @@ class BundesligaPredictor:
                     "Model": self.model_backend,
                 }
             )
-        out = pd.DataFrame(rows)
-        return out.sort_values("Date").reset_index(drop=True)
+        return pd.DataFrame(rows).sort_values("Date").reset_index(drop=True)
 
     def training_summary(self) -> dict[str, float]:
-        if self.history is None or self.home_model is None:
+        if self.history is None or self.home_model is None or self.away_model is None:
             return {}
         df = self.history
-        preds_h, preds_a = [], []
-        b = FeatureBuilder()
-        b._aux_cursor = 0  # noqa: SLF001
-        current_season = None
-        xg_df = self.xg_history if self.xg_history is not None else pd.DataFrame()
-
-        for _, r in df.iterrows():
-            season = r["season"]
-            new_season = current_season is not None and season != current_season
-            if new_season:
-                b._aux_cursor = 0  # noqa: SLF001
-            current_season = season
-            self._replay_aux_until(b, r["datetime"])
-            feats = b.snapshot(r["home_team"], r["away_team"], r["datetime"], int(r["weekday"]))
+        home_predictions, away_predictions = [], []
+        for feats in self._replay_features(FeatureBuilder(), df):
             x = pd.DataFrame([feats])[FEATURE_COLUMNS].astype(float)
-            preds_h.append(float(self.home_model.predict(x)[0]))
-            preds_a.append(float(self.away_model.predict(x)[0]))
-            xg_pair = lookup_xg(xg_df, r["datetime"], r["home_team"], r["away_team"])
-            b.observe(
-                r["home_team"],
-                r["away_team"],
-                int(r["home_goals"]),
-                int(r["away_goals"]),
-                r["datetime"],
-                new_season=new_season,
-                home_xg=xg_pair[0] if xg_pair else None,
-                away_xg=xg_pair[1] if xg_pair else None,
-            )
-        mae_h = float(np.mean(np.abs(np.array(preds_h) - df["home_goals"].values)))
-        mae_a = float(np.mean(np.abs(np.array(preds_a) - df["away_goals"].values)))
+            home_predictions.append(float(self.home_model.predict(x)[0]))
+            away_predictions.append(float(self.away_model.predict(x)[0]))
+        mae_h = float(np.mean(np.abs(np.array(home_predictions) - df["home_goals"].values)))
+        mae_a = float(np.mean(np.abs(np.array(away_predictions) - df["away_goals"].values)))
         return {
             "mae_home_goals": mae_h,
             "mae_away_goals": mae_a,

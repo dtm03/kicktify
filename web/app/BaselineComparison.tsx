@@ -13,7 +13,6 @@ type BaselineStrategy = {
 export type BaselineComparison = {
   total_games: number;
   strategies: BaselineStrategy[];
-  cumulative_by_matchday?: unknown[];
 };
 
 export function BaselineComparisonPanel({ data }: { data: BaselineComparison }) {

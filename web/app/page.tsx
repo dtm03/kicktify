@@ -60,13 +60,10 @@ type LiveMatch = {
   pick: string;
   kickoff: string;
   expected_xg: string;
-  injuries?: string;
 };
 
 type LivePayload = {
-  season: number;
   matchday: number | null;
-  predicted_at?: string;
   matches: LiveMatch[];
 };
 
@@ -74,16 +71,75 @@ type PredictionGate = {
   allowed: boolean;
   message: string;
   upcoming?: {
-    season: number;
     matchday: number;
     first_kickoff_display: string;
-    first_kickoff?: string;
   };
 };
 
+type PredictedMatchday = {
+  matchday: number;
+  matches: LiveMatch[];
+};
+
 type FeedItem =
-  | { kind: "backtest"; block: MatchdayBlock }
-  | { kind: "predicted"; payload: LivePayload };
+  | ({ kind: "backtest" } & MatchdayBlock)
+  | ({ kind: "predicted" } & PredictedMatchday);
+
+const FEED_WHEEL_GAIN = 0.52;
+const MIN_PREDICT_MS = 5000;
+
+async function fetchBacktest(): Promise<BacktestData> {
+  const res = await fetch("/data/season_backtest.json");
+  if (!res.ok) {
+    throw new Error("Backtest-Daten fehlen (export_web_data ausführen).");
+  }
+  return res.json();
+}
+
+async function fetchGate(): Promise<PredictionGate | null> {
+  try {
+    const res = await fetch("/data/prediction_gate.json");
+    return res.ok ? await res.json() : null;
+  } catch {
+    const res = await fetch("/api/status");
+    return res.json();
+  }
+}
+
+async function trainLivePrediction(): Promise<LivePayload> {
+  const res = await fetch("/api/predict");
+  const json = await res.json();
+  if (!res.ok) throw new Error(json.error || res.statusText);
+  return json;
+}
+
+async function fetchLivePrediction(): Promise<LivePayload> {
+  const res = await fetch(`/data/live_prediction.json?ts=${Date.now()}`);
+  if (!res.ok) {
+    throw new Error(
+      "Keine live_prediction.json — GitHub Action abwarten oder lokal predict_and_save.py ausführen und pushen.",
+    );
+  }
+  return res.json();
+}
+
+function buildFeed(
+  history: BacktestData | null,
+  live: LivePayload | null,
+): FeedItem[] {
+  const played = (history?.matchdays ?? [])
+    .map((block) => ({ kind: "backtest" as const, ...block }))
+    .sort((a, b) => b.matchday - a.matchday);
+  if (!live?.matchday || !live.matches.length) return played;
+  return [
+    { kind: "predicted", matchday: live.matchday, matches: live.matches },
+    ...played.filter((item) => item.matchday !== live.matchday),
+  ];
+}
+
+function isMobileStage() {
+  return window.matchMedia("(max-width: 1000px)").matches;
+}
 
 function feedPanes(feed: HTMLElement) {
   return Array.from(
@@ -91,34 +147,37 @@ function feedPanes(feed: HTMLElement) {
   );
 }
 
-function feedIndexAtScroll(feed: HTMLElement, count: number) {
-  const panes = feedPanes(feed);
-  if (!panes.length) return 0;
+function nearestPaneIndex(feed: HTMLElement) {
   const anchor = feed.scrollTop + Math.min(80, feed.clientHeight * 0.2);
-  let idx = 0;
-  let best = Number.POSITIVE_INFINITY;
-  panes.forEach((pane, i) => {
-    const d = Math.abs(pane.offsetTop - anchor);
-    if (d < best) {
-      best = d;
-      idx = i;
+  let nearest = 0;
+  let nearestDistance = Number.POSITIVE_INFINITY;
+  feedPanes(feed).forEach((pane, i) => {
+    const distance = Math.abs(pane.offsetTop - anchor);
+    if (distance < nearestDistance) {
+      nearestDistance = distance;
+      nearest = i;
     }
   });
-  return Math.max(0, Math.min(count - 1, idx));
+  return nearest;
 }
 
-function scrollFeedToPane(
-  feed: HTMLElement,
-  index: number,
-  behavior: ScrollBehavior,
-) {
-  const pane = feedPanes(feed)[index];
-  if (!pane) return;
-  feed.scrollTo({ top: pane.offsetTop, behavior });
+function feedIndexAtScroll(feed: HTMLElement) {
+  if (isMobileStage()) return nearestPaneIndex(feed);
+  if (feed.clientHeight < 1) return 0;
+  return Math.round(feed.scrollTop / feed.clientHeight);
 }
 
-function isMobileStage() {
-  return window.matchMedia("(max-width: 1000px)").matches;
+function scrollFeedToIndex(feed: HTMLElement, index: number) {
+  const top = isMobileStage()
+    ? feedPanes(feed)[index]?.offsetTop
+    : index * feed.clientHeight;
+  if (top !== undefined) feed.scrollTo({ top, behavior: "smooth" });
+}
+
+function canScrollInDirection(element: HTMLElement, deltaY: number) {
+  return deltaY > 0
+    ? element.scrollTop + element.clientHeight < element.scrollHeight - 2
+    : element.scrollTop > 2;
 }
 
 function StatCard({
@@ -143,21 +202,14 @@ function StatCard({
   );
 }
 
-function Logo() {
-  return <div className={styles.logo}>kicktify</div>;
-}
-
-function PredictedMatchdayPane({ payload }: { payload: LivePayload }) {
-  const md = payload.matchday ?? 0;
+function PredictedMatchdayPane({ matchday, matches }: PredictedMatchday) {
   return (
     <article
       className={`${styles.matchdayPane} ${styles.matchdayPanePredicted}`}
-      id={`md-predicted-${md}`}
-      data-matchday={md}
-      data-predicted="true"
+      data-matchday={matchday}
     >
       <span className={styles.mdNum} aria-hidden="true">
-        {String(md).padStart(2, "0")}
+        {String(matchday).padStart(2, "0")}
       </span>
       <div className={styles.slideBody} data-md-body>
         <table className={styles.table}>
@@ -170,11 +222,8 @@ function PredictedMatchdayPane({ payload }: { payload: LivePayload }) {
             </tr>
           </thead>
           <tbody>
-            {payload.matches.map((m, i) => (
-              <tr
-                key={`${m.home}-${m.away}-${m.kickoff}`}
-                style={{ "--i": i } as React.CSSProperties}
-              >
+            {matches.map((m) => (
+              <tr key={`${m.home}-${m.away}-${m.kickoff}`}>
                 <td>{m.kickoff}</td>
                 <td>
                   {m.home} – {m.away}
@@ -190,23 +239,19 @@ function PredictedMatchdayPane({ payload }: { payload: LivePayload }) {
   );
 }
 
-function MatchdayPane({ block }: { block: MatchdayBlock }) {
+function MatchdayPane({ matchday, stats, matches }: MatchdayBlock) {
   return (
-    <article
-      className={styles.matchdayPane}
-      id={`md-${block.matchday}`}
-      data-matchday={block.matchday}
-    >
+    <article className={styles.matchdayPane} data-matchday={matchday}>
       <span className={styles.mdNum} aria-hidden="true">
-        {String(block.matchday).padStart(2, "0")}
+        {String(matchday).padStart(2, "0")}
       </span>
       <header className={styles.slideHead}>
         <div className={styles.matchdayStats}>
-          <span>Exakt {block.stats.exact_pct}%</span>
-          <span>Tendenz {block.stats.tendency_pct}%</span>
-          <span>Abstand {block.stats.margin_pct}%</span>
+          <span>Exakt {stats.exact_pct}%</span>
+          <span>Tendenz {stats.tendency_pct}%</span>
+          <span>Abstand {stats.margin_pct}%</span>
           <span className={styles.pointsBadge}>
-            {block.stats.kicktipp_points} Pkt
+            {stats.kicktipp_points} Pkt
           </span>
         </div>
       </header>
@@ -225,11 +270,10 @@ function MatchdayPane({ block }: { block: MatchdayBlock }) {
             </tr>
           </thead>
           <tbody>
-            {block.matches.map((m, i) => (
+            {matches.map((m) => (
               <tr
                 key={`${m.home}-${m.kickoff}`}
                 className={m.kicktipp_points > 0 ? styles.ok : styles.miss}
-                style={{ "--i": i } as React.CSSProperties}
               >
                 <td>{m.kickoff}</td>
                 <td>
@@ -264,73 +308,21 @@ export default function HomePage() {
   const stageRef = useRef<HTMLElement>(null);
   const sideRef = useRef<HTMLElement>(null);
   const pairHeightRef = useRef(0);
-  const scrollRafRef = useRef(0);
   const scrollToPredictionRef = useRef(false);
 
-  const days = useMemo(
-    () =>
-      history
-        ? [...history.matchdays].sort((a, b) => b.matchday - a.matchday)
-        : [],
-    [history],
-  );
-
-  const feedItems = useMemo((): FeedItem[] => {
-    const historical = days.map((block) => ({
-      kind: "backtest" as const,
-      block,
-    }));
-    if (!live?.matchday || !live.matches.length) return historical;
-    const withoutDup = historical.filter(
-      (item) => item.block.matchday !== live.matchday,
-    );
-    return [{ kind: "predicted", payload: live }, ...withoutDup];
-  }, [days, live]);
+  const feedItems = useMemo(() => buildFeed(history, live), [history, live]);
 
   useEffect(() => {
-    const loads: Promise<void>[] = [
-      fetch("/data/season_backtest.json")
-        .then((r) => {
-          if (!r.ok)
-            throw new Error(
-              "Backtest-Daten fehlen (export_web_data ausführen).",
-            );
-          return r.json();
-        })
-        .then((data: BacktestData) => setHistory(data)),
-      fetch("/data/prediction_gate.json")
-        .then((r) => (r.ok ? r.json() : null))
-        .then((data: PredictionGate | null) => {
-          if (data) setGate(data);
-        })
-        .catch(() =>
-          fetch("/api/status")
-            .then((r) => r.json())
-            .then(setGate),
-        ),
-    ];
-    Promise.all(loads).catch((e: Error) => setLoadError(e.message));
+    Promise.all([
+      fetchBacktest().then(setHistory),
+      fetchGate().then(setGate),
+    ]).catch((e: Error) => setLoadError(e.message));
   }, []);
 
   const go = useCallback(
-    (to: number, behavior: ScrollBehavior = "smooth") => {
+    (to: number) => {
       if (to < 0 || to >= feedItems.length) return;
-      const feed = feedRef.current;
-      if (!feed) {
-        setActiveIdx(to);
-        return;
-      }
-      if (isMobileStage()) {
-        scrollFeedToPane(feed, to, behavior);
-        setActiveIdx(to);
-        return;
-      }
-      const paneH = feed.clientHeight;
-      if (paneH < 1) {
-        setActiveIdx(to);
-        return;
-      }
-      feed.scrollTo({ top: to * paneH, behavior });
+      if (feedRef.current) scrollFeedToIndex(feedRef.current, to);
       setActiveIdx(to);
     },
     [feedItems.length],
@@ -339,7 +331,7 @@ export default function HomePage() {
   useEffect(() => {
     if (!live || !scrollToPredictionRef.current) return;
     scrollToPredictionRef.current = false;
-    const t = requestAnimationFrame(() => go(0, "smooth"));
+    const t = requestAnimationFrame(() => go(0));
     return () => cancelAnimationFrame(t);
   }, [live, go]);
 
@@ -347,87 +339,56 @@ export default function HomePage() {
     const side = sideRef.current;
     const stage = stageRef.current;
     const feed = feedRef.current;
-    if (!side || !stage || !history) return;
-
-    const mq = window.matchMedia("(min-width: 1001px)");
     const rail = railRef.current;
+    if (!side || !stage || !feed || !rail) return;
 
-    const applyHeights = (h: number) => {
-      pairHeightRef.current = h;
-      side.style.height = `${h}px`;
-      side.style.minHeight = `${h}px`;
-      stage.style.height = `${h}px`;
-      stage.style.minHeight = `${h}px`;
-      if (feed) {
-        feed.style.height = `${h}px`;
-        feed.style.maxHeight = `${h}px`;
-        feed.style.setProperty("--pane-h", `${h}px`);
+    const desktop = window.matchMedia("(min-width: 1001px)");
+
+    const setPairHeight = (height: string) => {
+      for (const { style } of [side, stage]) {
+        style.height = height;
+        style.minHeight = height;
       }
-      if (rail) rail.style.maxHeight = `${h}px`;
+    };
+
+    const setFeedHeight = (height: string) => {
+      feed.style.height = height;
+      feed.style.maxHeight = height;
     };
 
     const syncMobileFeed = () => {
-      if (!feed || !stage) return;
       const prevScroll = feed.scrollTop;
-
-      side.style.height = "";
-      side.style.minHeight = "";
-      stage.style.height = "";
-      stage.style.minHeight = "";
-      rail?.style.removeProperty("max-height");
+      setPairHeight("");
+      setFeedHeight("");
+      rail.style.maxHeight = "";
       feed.style.removeProperty("--pane-h");
 
-      feed.style.removeProperty("height");
-      feed.style.removeProperty("max-height");
       const viewportH = Math.ceil(feed.clientHeight);
       if (viewportH < 120) return;
 
-      if (
-        viewportH === pairHeightRef.current &&
-        feed.style.height === `${viewportH}px`
-      ) {
-        if (prevScroll > 0) feed.scrollTop = prevScroll;
-        return;
-      }
-
       pairHeightRef.current = viewportH;
-      feed.style.height = `${viewportH}px`;
-      feed.style.maxHeight = `${viewportH}px`;
+      setFeedHeight(`${viewportH}px`);
       if (prevScroll > 0) feed.scrollTop = prevScroll;
     };
 
-    const syncPairHeight = () => {
-      if (!feed) return;
+    const syncDesktopPair = () => {
+      const prevHeight = pairHeightRef.current;
+      setPairHeight("");
+      setFeedHeight(`${prevHeight || 1}px`);
+      if (prevHeight > 0) feed.style.setProperty("--pane-h", `${prevHeight}px`);
 
-      if (!mq.matches) {
-        syncMobileFeed();
-        return;
-      }
+      const sideH = Math.ceil(side.offsetHeight);
+      if (sideH < 1 || sideH === prevHeight) return;
 
-      const tail = side.querySelector<HTMLElement>("[data-side-tail]");
-      const tailVis = tail?.style.visibility;
-      if (tail) tail.style.visibility = "hidden";
-      side.style.height = "";
-      side.style.minHeight = "";
-      stage.style.height = "";
-      stage.style.minHeight = "";
-      feed.style.height = `${pairHeightRef.current || 1}px`;
-      feed.style.maxHeight = `${pairHeightRef.current || 1}px`;
-      if (pairHeightRef.current > 0) {
-        feed.style.setProperty("--pane-h", `${pairHeightRef.current}px`);
-      }
-
-      const h = Math.ceil(side.offsetHeight);
-      if (tail) tail.style.visibility = tailVis ?? "";
-      if (h < 1) return;
-      if (h === pairHeightRef.current) {
-        feed.style.height = `${h}px`;
-        feed.style.maxHeight = `${h}px`;
-        feed.style.setProperty("--pane-h", `${h}px`);
-        return;
-      }
-      applyHeights(h);
+      pairHeightRef.current = sideH;
+      setPairHeight(`${sideH}px`);
+      setFeedHeight(`${sideH}px`);
+      feed.style.setProperty("--pane-h", `${sideH}px`);
+      rail.style.maxHeight = `${sideH}px`;
     };
+
+    const syncPairHeight = () =>
+      desktop.matches ? syncDesktopPair() : syncMobileFeed();
 
     syncPairHeight();
     const t = window.setTimeout(syncPairHeight, 50);
@@ -435,13 +396,13 @@ export default function HomePage() {
     const ro = new ResizeObserver(() => requestAnimationFrame(syncPairHeight));
     ro.observe(side);
     ro.observe(stage);
-    mq.addEventListener("change", syncPairHeight);
+    desktop.addEventListener("change", syncPairHeight);
     window.addEventListener("resize", syncPairHeight);
     return () => {
       window.clearTimeout(t);
       window.clearTimeout(t2);
       ro.disconnect();
-      mq.removeEventListener("change", syncPairHeight);
+      desktop.removeEventListener("change", syncPairHeight);
       window.removeEventListener("resize", syncPairHeight);
     };
   }, [history, live, feedItems.length]);
@@ -451,36 +412,25 @@ export default function HomePage() {
     const stage = stageRef.current;
     if (!feed || !stage) return;
 
-    const FEED_WHEEL_GAIN = 0.52;
+    let frame = 0;
 
     const onScroll = () => {
-      if (scrollRafRef.current) return;
-      scrollRafRef.current = requestAnimationFrame(() => {
-        scrollRafRef.current = 0;
-        const clamped = isMobileStage()
-          ? feedIndexAtScroll(feed, feedItems.length)
-          : (() => {
-              const paneH = feed.clientHeight;
-              if (paneH < 1) return 0;
-              return Math.round(feed.scrollTop / paneH);
-            })();
-        const bound = Math.max(0, Math.min(feedItems.length - 1, clamped));
-        setActiveIdx((prev) => (prev === bound ? prev : bound));
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const lastIndex = feedItems.length - 1;
+        setActiveIdx(Math.max(0, Math.min(lastIndex, feedIndexAtScroll(feed))));
       });
     };
 
     const onWheel = (e: WheelEvent) => {
-      if (window.matchMedia("(max-width: 1000px)").matches) return;
-      if (Math.abs(e.deltaY) < 2) return;
-      const body = (e.target as HTMLElement).closest<HTMLElement>(
-        "[data-md-body]",
-      );
-      if (body) {
-        const canDown =
-          body.scrollTop + body.clientHeight < body.scrollHeight - 2;
-        const canUp = body.scrollTop > 2;
-        if ((e.deltaY > 0 && canDown) || (e.deltaY < 0 && canUp)) return;
-      }
+      if (isMobileStage() || Math.abs(e.deltaY) < 2) return;
+      const body =
+        e.target instanceof Element
+          ? e.target.closest<HTMLElement>("[data-md-body]")
+          : null;
+      if (body && canScrollInDirection(body, e.deltaY)) return;
+
       const atTop = feed.scrollTop <= 0;
       const atBottom =
         feed.scrollTop + feed.clientHeight >= feed.scrollHeight - 2;
@@ -496,7 +446,7 @@ export default function HomePage() {
     return () => {
       feed.removeEventListener("scroll", onScroll);
       stage.removeEventListener("wheel", onWheel);
-      if (scrollRafRef.current) cancelAnimationFrame(scrollRafRef.current);
+      cancelAnimationFrame(frame);
     };
   }, [feedItems.length, history]);
 
@@ -510,7 +460,7 @@ export default function HomePage() {
       const to = activeIdx + (next ? 1 : -1);
       if (to < 0 || to >= feedItems.length) return;
       e.preventDefault();
-      go(to, "smooth");
+      go(to);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -527,34 +477,20 @@ export default function HomePage() {
     });
   }, [activeIdx, feedItems.length]);
 
-  const predictNext = useCallback(async () => {
+  const predictNext = async () => {
     setPredicting(true);
     setPredictError(null);
-    const minMs = 5000;
     const started = Date.now();
     try {
       const params = new URLSearchParams(window.location.search);
       const trainLive =
         params.get("train") === "1" && process.env.NODE_ENV === "development";
+      const data = await (trainLive
+        ? trainLivePrediction()
+        : fetchLivePrediction());
 
-      let data: LivePayload;
-      if (trainLive) {
-        const res = await fetch("/api/predict");
-        const json = await res.json();
-        if (!res.ok) throw new Error(json.error || res.statusText);
-        data = json as LivePayload;
-      } else {
-        const res = await fetch(`/data/live_prediction.json?ts=${Date.now()}`);
-        if (!res.ok) {
-          throw new Error(
-            "Keine live_prediction.json — GitHub Action abwarten oder lokal predict_and_save.py ausführen und pushen.",
-          );
-        }
-        data = (await res.json()) as LivePayload;
-      }
-
-      const wait = minMs - (Date.now() - started);
-      if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+      const wait = MIN_PREDICT_MS - (Date.now() - started);
+      if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
 
       setLive(data);
       scrollToPredictionRef.current = true;
@@ -563,7 +499,7 @@ export default function HomePage() {
     } finally {
       setPredicting(false);
     }
-  }, []);
+  };
 
   const label = gate?.upcoming
     ? `Spieltag ${gate.upcoming.matchday} predicten`
@@ -576,7 +512,7 @@ export default function HomePage() {
         {history && (
           <>
             <div className={styles.topBar}>
-              <Logo />
+              <div className={styles.logo}>kicktify</div>
               <button
                 type="button"
                 className={styles.cta}
@@ -584,7 +520,7 @@ export default function HomePage() {
                 disabled={predicting}
                 title={
                   gate?.upcoming
-                    ? `Erster Anpfiff ${gate.upcoming.first_kickoff_display}${gate.allowed === false ? ` · ${gate.message}` : ""}`
+                    ? `Erster Anpfiff ${gate.upcoming.first_kickoff_display}${!gate.allowed ? ` · ${gate.message}` : ""}`
                     : undefined
                 }
               >
@@ -598,35 +534,28 @@ export default function HomePage() {
               <nav className={styles.rail} ref={railRef} aria-label="Spieltage">
                 {feedItems.map((item, i) => {
                   const isPredicted = item.kind === "predicted";
-                  const md =
-                    item.kind === "predicted"
-                      ? item.payload.matchday
-                      : item.block.matchday;
+                  const isActive = i === activeIdx;
                   return (
                     <button
-                      key={
-                        isPredicted
-                          ? `predicted-${md}`
-                          : `backtest-${md}`
-                      }
+                      key={`${item.kind}-${item.matchday}`}
                       id={`rail-${i}`}
                       type="button"
                       className={[
                         styles.railBtn,
-                        isPredicted ? styles.railPredicted : "",
-                        i === activeIdx ? styles.railActive : "",
-                        isPredicted && i === activeIdx
-                          ? styles.railActivePredicted
-                          : "",
+                        isPredicted && styles.railPredicted,
+                        isActive && styles.railActive,
+                        isPredicted && isActive && styles.railActivePredicted,
                       ]
                         .filter(Boolean)
                         .join(" ")}
                       onClick={() => go(i)}
                       title={
-                        isPredicted ? "Vorhersage (noch keine Ergebnisse)" : undefined
+                        isPredicted
+                          ? "Vorhersage (noch keine Ergebnisse)"
+                          : undefined
                       }
                     >
-                      {md}
+                      {item.matchday}
                     </button>
                   );
                 })}
@@ -635,13 +564,16 @@ export default function HomePage() {
                 {feedItems.map((item) =>
                   item.kind === "predicted" ? (
                     <PredictedMatchdayPane
-                      key={`predicted-${item.payload.matchday}`}
-                      payload={item.payload}
+                      key={`predicted-${item.matchday}`}
+                      matchday={item.matchday}
+                      matches={item.matches}
                     />
                   ) : (
                     <MatchdayPane
-                      key={item.block.matchday}
-                      block={item.block}
+                      key={`backtest-${item.matchday}`}
+                      matchday={item.matchday}
+                      stats={item.stats}
+                      matches={item.matches}
                     />
                   ),
                 )}
@@ -698,7 +630,7 @@ export default function HomePage() {
               {history.baseline_comparison && (
                 <BaselineComparisonPanel data={history.baseline_comparison} />
               )}
-              <div className={styles.sideTail} data-side-tail aria-hidden />
+              <div className={styles.sideTail} aria-hidden />
             </aside>
           </>
         )}

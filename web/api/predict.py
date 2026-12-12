@@ -1,5 +1,3 @@
-"""Vercel Python serverless: live prediction for the upcoming matchday."""
-
 from http.server import BaseHTTPRequestHandler
 import json
 import os
@@ -10,8 +8,8 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from kicktipp.backtest import predict_next_matchday_payload, save_live_prediction  # noqa: E402
-from kicktipp.matchday_window import prediction_gate  # noqa: E402
+from kicktipp.backtest import predict_next_matchday_payload, save_live_prediction
+from kicktipp.matchday_window import prediction_gate
 
 
 class handler(BaseHTTPRequestHandler):
@@ -25,13 +23,10 @@ class handler(BaseHTTPRequestHandler):
                 self.end_headers()
                 self.wfile.write(err)
                 return
-            # Poisson + short history fits better in Vercel Hobby (~10s limit)
-            backend = "poisson" if os.environ.get("VERCEL") else "xgboost"
-            payload = predict_next_matchday_payload(backend=backend)
-            if not os.environ.get("VERCEL"):
-                LIVE = ROOT / "web" / "public" / "data" / "live_prediction.json"
-                LIVE.parent.mkdir(parents=True, exist_ok=True)
-                LIVE.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+            if os.environ.get("VERCEL"):
+                payload = predict_next_matchday_payload(backend="poisson")
+            else:
+                payload = save_live_prediction(backend="xgboost", force=True)
             body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
             self.send_response(200)
             self.send_header("Content-Type", "application/json; charset=utf-8")

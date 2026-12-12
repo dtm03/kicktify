@@ -1,8 +1,4 @@
-"""Extra competitive fixtures (DFB-Pokal, European cups) for workload features."""
-
 from __future__ import annotations
-
-from datetime import datetime
 
 import pandas as pd
 
@@ -14,14 +10,11 @@ EURO_LEAGUES = ("cl", "el", "ucl", "uecl")
 
 
 def _rows_for_league(shortcut: str, season: int) -> list[dict]:
-    raw = get_league_season_matches(shortcut, season)
     rows: list[dict] = []
-    for m in raw:
+    for m in get_league_season_matches(shortcut, season):
         score = final_score(m)
-        if score is None:
-            continue
         dt = parse_match_datetime(m)
-        if dt is None:
+        if score is None or dt is None:
             continue
         rows.append(
             {
@@ -30,7 +23,6 @@ def _rows_for_league(shortcut: str, season: int) -> list[dict]:
                 "away_team": normalize_team(m["team2"]["teamName"]),
                 "home_goals": score[0],
                 "away_goals": score[1],
-                "competition": shortcut,
                 "is_european": shortcut in EURO_LEAGUES,
             }
         )

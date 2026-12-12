@@ -1,6 +1,4 @@
 #!/usr/bin/env python
-"""Export season backtest JSON for the Vercel frontend."""
-
 from __future__ import annotations
 
 import argparse
@@ -12,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from kicktipp.backtest import backtest_current_season  # noqa: E402
+from kicktipp.backtest import backtest_current_season
 
 
 def main() -> None:
