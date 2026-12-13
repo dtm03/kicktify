@@ -11,12 +11,11 @@ Small machine-learning project for **Bundesliga match predictions** (e.g. Kickti
 - Python 3.10+ (tested on 3.12)
 - Internet on the first run (then mostly local cache in `data/cache/` — **not** committed)
 
-## CLI & notebook
+## CLI
 
 ```bash
 pip install -r requirements.txt
 python tipps.py
-jupyter notebook bundesliga_kicktipp.ipynb
 ```
 
 ---
@@ -56,8 +55,6 @@ Workflow [`.github/workflows/weekly-kicktipp.yml`](.github/workflows/weekly-kick
 No Python on Vercel at click time — fits the **free** Hobby plan.
 
 **UX:** Reload → scroll = past matchdays only. Click predict → current tips appear for this session. Reload again → hidden until you click predict again.
-
-**Local dev only:** `vercel dev` in `web/` (needs repo root on disk) + `?train=1`, or `npm run dev` with committed `live_prediction.json`.
 
 ### Manual update (without waiting for Monday)
 
@@ -102,7 +99,7 @@ cd web && npm install && npm run dev
 1. Import repo
 2. **Root Directory:** `web`
 3. **No Python on Vercel build** — commit the three JSON files (or let the weekly Action update them); locally optional: `cd web && npm run data:export`
-4. **Free tier is enough** — no heavy `/api/predict` in production use
+4. **Free tier is enough** — the site is fully static
 
 ---
 

@@ -1,6 +1,5 @@
 data/cache/
 __pycache__/
-.ipynb_checkpoints/
 .venv/
 venv/
 .env
@@ -11,3 +10,8 @@ next_matchday_tips.html
 downloaded_files/
 .idea/
 .vscode/
+node_modules/
+.next/
+.vercel/
+*.tsbuildinfo
+next-env.d.ts

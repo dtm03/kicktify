@@ -101,16 +101,8 @@ async function fetchGate(): Promise<PredictionGate | null> {
     const res = await fetch("/data/prediction_gate.json");
     return res.ok ? await res.json() : null;
   } catch {
-    const res = await fetch("/api/status");
-    return res.json();
+    return null;
   }
-}
-
-async function trainLivePrediction(): Promise<LivePayload> {
-  const res = await fetch("/api/predict");
-  const json = await res.json();
-  if (!res.ok) throw new Error(json.error || res.statusText);
-  return json;
 }
 
 async function fetchLivePrediction(): Promise<LivePayload> {
@@ -482,12 +474,7 @@ export default function HomePage() {
     setPredictError(null);
     const started = Date.now();
     try {
-      const params = new URLSearchParams(window.location.search);
-      const trainLive =
-        params.get("train") === "1" && process.env.NODE_ENV === "development";
-      const data = await (trainLive
-        ? trainLivePrediction()
-        : fetchLivePrediction());
+      const data = await fetchLivePrediction();
 
       const wait = MIN_PREDICT_MS - (Date.now() - started);
       if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
