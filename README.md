@@ -46,15 +46,14 @@ Workflow [`.github/workflows/weekly-kicktipp.yml`](.github/workflows/weekly-kick
 
 ### What the website button does
 
-**Nächsten Spieltag predicten**:
+**Vorhersage für Spieltag N anzeigen**:
 
-1. Waits ~**5 seconds** (loading animation)
-2. Loads **`/data/live_prediction.json`** from the deployed site (already computed by the Action)
-3. Tips are **not** kept across reload — each visit shows only backtest history until you click predict again (same JSON from the repo every time)
+1. Loads **`/data/live_prediction.json`** from the deployed site (already computed by the Action)
+2. Tips are **not** kept across reload — each visit shows only backtest history until you click the button again (same JSON from the repo every time)
 
 No Python on Vercel at click time — fits the **free** Hobby plan.
 
-**UX:** Reload → scroll = past matchdays only. Click predict → current tips appear for this session. Reload again → hidden until you click predict again.
+**UX:** Reload → scroll = past matchdays only. Click the button → current tips appear for this session. Reload again → hidden until you click it again.
 
 ### Manual update (without waiting for Monday)
 

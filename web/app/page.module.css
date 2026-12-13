@@ -51,7 +51,7 @@
   grid-template-columns: minmax(0, 1.9fr) minmax(16rem, 0.72fr);
   grid-template-rows:
     clamp(0.35rem, 3.5vh, 2.25rem) auto clamp(0.35rem, 3.5vh, 2.25rem)
-    auto;
+    1fr;
   align-items: stretch;
   column-gap: 1.35rem;
   row-gap: 0;
@@ -87,14 +87,11 @@
 .stage {
   grid-column: 1;
   grid-row: 4;
-  touch-action: pan-y;
+  contain: size;
   display: grid;
   grid-template-columns: 4.5rem minmax(0, 1fr);
-  align-items: stretch;
+  grid-template-rows: minmax(0, 1fr);
   gap: 1rem;
-  min-height: 0;
-  height: 100%;
-  align-self: stretch;
   overflow: hidden;
 }
 
@@ -104,6 +101,7 @@
   flex-direction: column;
   gap: 0.4rem;
   overflow-y: auto;
+  scroll-behavior: smooth;
   scrollbar-width: none;
   padding: 2px;
 }
@@ -157,13 +155,13 @@
 }
 
 .feed {
+  position: relative;
   display: flex;
   flex-direction: column;
-  width: 100%;
   min-height: 0;
-  max-height: 100%;
   overflow-y: auto;
   overflow-x: hidden;
+  scroll-behavior: smooth;
   overscroll-behavior: contain;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
@@ -175,10 +173,8 @@
 
 .matchdayPane {
   position: relative;
-  flex: 0 0 var(--pane-h, 0px);
-  height: var(--pane-h, 0px);
+  flex: 0 0 100%;
   min-height: 0;
-  max-height: var(--pane-h, 0px);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -301,11 +297,6 @@
 
 .side::-webkit-scrollbar {
   display: none;
-}
-
-.sideTail {
-  flex: 1 1 auto;
-  min-height: 0;
 }
 
 .pointsHero {
@@ -549,10 +540,6 @@
     margin-top: clamp(1.5rem, 5vw, 2.75rem);
   }
 
-  .sideTail {
-    display: none;
-  }
-
   .rail {
     flex-direction: row;
     overflow-x: auto;
@@ -584,9 +571,6 @@
   }
 
   .feed {
-    height: 100%;
-    min-height: 0;
-    align-self: stretch;
     touch-action: pan-y;
     gap: 0.65rem;
     scroll-snap-type: y proximity;
@@ -594,9 +578,6 @@
 
   .matchdayPane {
     flex: 0 0 auto;
-    height: auto;
-    max-height: none;
-    min-height: 0;
     padding: 1.15rem 1.05rem 1.35rem;
     border-radius: 18px;
     overflow: visible;
@@ -771,7 +752,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .feed {
+  .feed,
+  .rail {
     scroll-behavior: auto;
   }
 }
