@@ -3,11 +3,11 @@
   "message": "Vorhersage möglich.",
   "upcoming": {
     "season": 2026,
-    "matchday": 13,
-    "first_kickoff": "2026-12-11T20:30:00",
-    "last_kickoff": "2026-12-13T19:30:00",
-    "first_kickoff_display": "Fri 11.12.2026 20:30",
+    "matchday": 14,
+    "first_kickoff": "2026-12-18T20:30:00",
+    "last_kickoff": "2026-12-20T19:30:00",
+    "first_kickoff_display": "Fri 18.12.2026 20:30",
     "fixture_count": 9
   },
-  "saved_prediction_matchday": 12
+  "saved_prediction_matchday": 13
 }

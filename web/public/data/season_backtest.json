@@ -1,18 +1,143 @@
 {
   "season": 2026,
   "season_stats": {
-    "total": 108,
-    "exact": 10,
-    "tendency": 56,
-    "margin": 27,
-    "exact_pct": 9.3,
-    "tendency_pct": 51.9,
-    "margin_pct": 25.0,
-    "kicktipp_points": 149,
-    "kicktipp_points_max": 432,
-    "kicktipp_points_avg": 1.38
+    "total": 117,
+    "exact": 11,
+    "tendency": 60,
+    "margin": 28,
+    "exact_pct": 9.4,
+    "tendency_pct": 51.3,
+    "margin_pct": 23.9,
+    "kicktipp_points": 159,
+    "kicktipp_points_max": 468,
+    "kicktipp_points_avg": 1.36
   },
   "matchdays": [
+    {
+      "matchday": 13,
+      "stats": {
+        "total": 9,
+        "exact": 1,
+        "tendency": 4,
+        "margin": 1,
+        "exact_pct": 11.1,
+        "tendency_pct": 44.4,
+        "margin_pct": 11.1,
+        "kicktipp_points": 10,
+        "kicktipp_points_max": 36,
+        "kicktipp_points_avg": 1.11
+      },
+      "matches": [
+        {
+          "home": "Hamburger SV",
+          "away": "FC Schalke 04",
+          "pick": "2:0",
+          "actual": "1:3",
+          "kickoff": "Fri 11.12.2026 20:30",
+          "expected_xg": "2.02:0.60",
+          "exact": false,
+          "tendency": false,
+          "margin": false,
+          "kicktipp_points": 0
+        },
+        {
+          "home": "Borussia Dortmund",
+          "away": "FC Augsburg",
+          "pick": "3:2",
+          "actual": "4:2",
+          "kickoff": "Sat 12.12.2026 15:30",
+          "expected_xg": "2.84:1.54",
+          "exact": false,
+          "tendency": true,
+          "margin": false,
+          "kicktipp_points": 2
+        },
+        {
+          "home": "VfB Stuttgart",
+          "away": "1. FC Union Berlin",
+          "pick": "2:1",
+          "actual": "2:1",
+          "kickoff": "Sat 12.12.2026 15:30",
+          "expected_xg": "1.87:1.01",
+          "exact": true,
+          "tendency": true,
+          "margin": true,
+          "kicktipp_points": 4
+        },
+        {
+          "home": "1. FC Köln",
+          "away": "RB Leipzig",
+          "pick": "1:2",
+          "actual": "4:1",
+          "kickoff": "Sat 12.12.2026 15:30",
+          "expected_xg": "1.11:2.04",
+          "exact": false,
+          "tendency": false,
+          "margin": false,
+          "kicktipp_points": 0
+        },
+        {
+          "home": "SC Paderborn 07",
+          "away": "SV 07 Elversberg",
+          "pick": "2:2",
+          "actual": "1:4",
+          "kickoff": "Sat 12.12.2026 15:30",
+          "expected_xg": "1.57:1.53",
+          "exact": false,
+          "tendency": false,
+          "margin": false,
+          "kicktipp_points": 0
+        },
+        {
+          "home": "Borussia Mönchengladbach",
+          "away": "Eintracht Frankfurt",
+          "pick": "1:2",
+          "actual": "2:2",
+          "kickoff": "Sat 12.12.2026 18:30",
+          "expected_xg": "1.15:1.86",
+          "exact": false,
+          "tendency": false,
+          "margin": false,
+          "kicktipp_points": 0
+        },
+        {
+          "home": "1. FSV Mainz 05",
+          "away": "SC Freiburg",
+          "pick": "2:3",
+          "actual": "1:4",
+          "kickoff": "Sun 13.12.2026 15:30",
+          "expected_xg": "1.31:1.69",
+          "exact": false,
+          "tendency": true,
+          "margin": false,
+          "kicktipp_points": 2
+        },
+        {
+          "home": "TSG Hoffenheim",
+          "away": "FC Bayern München",
+          "pick": "1:2",
+          "actual": "3:1",
+          "kickoff": "Sun 13.12.2026 17:30",
+          "expected_xg": "1.70:2.19",
+          "exact": false,
+          "tendency": false,
+          "margin": false,
+          "kicktipp_points": 0
+        },
+        {
+          "home": "SV Werder Bremen",
+          "away": "Bayer 04 Leverkusen",
+          "pick": "2:3",
+          "actual": "0:3",
+          "kickoff": "Sun 13.12.2026 19:30",
+          "expected_xg": "1.50:2.29",
+          "exact": false,
+          "tendency": true,
+          "margin": false,
+          "kicktipp_points": 2
+        }
+      ]
+    },
     {
       "matchday": 12,
       "stats": {
@@ -41,24 +166,12 @@
           "kicktipp_points": 3
         },
         {
-          "home": "RB Leipzig",
-          "away": "1. FSV Mainz 05",
-          "pick": "3:1",
-          "actual": "1:3",
+          "home": "1. FC Union Berlin",
+          "away": "Hamburger SV",
+          "pick": "1:2",
+          "actual": "1:2",
           "kickoff": "Sat 05.12.2026 15:30",
-          "expected_xg": "2.42:0.87",
-          "exact": false,
-          "tendency": false,
-          "margin": false,
-          "kicktipp_points": 0
-        },
-        {
-          "home": "Bayer 04 Leverkusen",
-          "away": "Borussia Mönchengladbach",
-          "pick": "3:1",
-          "actual": "3:1",
-          "kickoff": "Sat 05.12.2026 15:30",
-          "expected_xg": "3.33:0.97",
+          "expected_xg": "1.32:1.55",
           "exact": true,
           "tendency": true,
           "margin": true,
@@ -89,12 +202,24 @@
           "kicktipp_points": 2
         },
         {
-          "home": "1. FC Union Berlin",
-          "away": "Hamburger SV",
-          "pick": "1:2",
-          "actual": "1:2",
+          "home": "RB Leipzig",
+          "away": "1. FSV Mainz 05",
+          "pick": "3:1",
+          "actual": "1:3",
           "kickoff": "Sat 05.12.2026 15:30",
-          "expected_xg": "1.32:1.55",
+          "expected_xg": "2.42:0.87",
+          "exact": false,
+          "tendency": false,
+          "margin": false,
+          "kicktipp_points": 0
+        },
+        {
+          "home": "Bayer 04 Leverkusen",
+          "away": "Borussia Mönchengladbach",
+          "pick": "3:1",
+          "actual": "3:1",
+          "kickoff": "Sat 05.12.2026 15:30",
+          "expected_xg": "3.33:0.97",
           "exact": true,
           "tendency": true,
           "margin": true,
@@ -166,12 +291,24 @@
           "kicktipp_points": 0
         },
         {
-          "home": "1. FSV Mainz 05",
-          "away": "1. FC Union Berlin",
-          "pick": "1:1",
-          "actual": "2:1",
+          "home": "SC Paderborn 07",
+          "away": "FC Schalke 04",
+          "pick": "2:1",
+          "actual": "8:1",
           "kickoff": "Sat 28.11.2026 15:30",
-          "expected_xg": "1.69:1.28",
+          "expected_xg": "1.53:1.26",
+          "exact": false,
+          "tendency": true,
+          "margin": false,
+          "kicktipp_points": 2
+        },
+        {
+          "home": "1. FC Köln",
+          "away": "SV 07 Elversberg",
+          "pick": "1:1",
+          "actual": "5:0",
+          "kickoff": "Sat 28.11.2026 15:30",
+          "expected_xg": "1.23:1.74",
           "exact": false,
           "tendency": false,
           "margin": false,
@@ -190,28 +327,16 @@
           "kicktipp_points": 0
         },
         {
-          "home": "1. FC Köln",
-          "away": "SV 07 Elversberg",
+          "home": "1. FSV Mainz 05",
+          "away": "1. FC Union Berlin",
           "pick": "1:1",
-          "actual": "5:0",
+          "actual": "2:1",
           "kickoff": "Sat 28.11.2026 15:30",
-          "expected_xg": "1.23:1.74",
+          "expected_xg": "1.69:1.28",
           "exact": false,
           "tendency": false,
           "margin": false,
           "kicktipp_points": 0
-        },
-        {
-          "home": "SC Paderborn 07",
-          "away": "FC Schalke 04",
-          "pick": "2:1",
-          "actual": "8:1",
-          "kickoff": "Sat 28.11.2026 15:30",
-          "expected_xg": "1.53:1.26",
-          "exact": false,
-          "tendency": true,
-          "margin": false,
-          "kicktipp_points": 2
         },
         {
           "home": "VfB Stuttgart",
@@ -291,12 +416,12 @@
           "kicktipp_points": 0
         },
         {
-          "home": "SV 07 Elversberg",
-          "away": "SC Freiburg",
-          "pick": "2:3",
+          "home": "Borussia Mönchengladbach",
+          "away": "Borussia Dortmund",
+          "pick": "1:2",
           "actual": "0:1",
           "kickoff": "Sat 21.11.2026 15:30",
-          "expected_xg": "1.62:1.79",
+          "expected_xg": "1.20:2.26",
           "exact": false,
           "tendency": true,
           "margin": true,
@@ -315,12 +440,12 @@
           "kicktipp_points": 2
         },
         {
-          "home": "Borussia Mönchengladbach",
-          "away": "Borussia Dortmund",
-          "pick": "1:2",
+          "home": "SV 07 Elversberg",
+          "away": "SC Freiburg",
+          "pick": "2:3",
           "actual": "0:1",
           "kickoff": "Sat 21.11.2026 15:30",
-          "expected_xg": "1.20:2.26",
+          "expected_xg": "1.62:1.79",
           "exact": false,
           "tendency": true,
           "margin": true,
@@ -416,30 +541,6 @@
           "kicktipp_points": 2
         },
         {
-          "home": "SC Paderborn 07",
-          "away": "Eintracht Frankfurt",
-          "pick": "1:1",
-          "actual": "2:2",
-          "kickoff": "Sat 07.11.2026 15:30",
-          "expected_xg": "1.50:1.20",
-          "exact": false,
-          "tendency": true,
-          "margin": true,
-          "kicktipp_points": 3
-        },
-        {
-          "home": "1. FSV Mainz 05",
-          "away": "FC Bayern München",
-          "pick": "1:3",
-          "actual": "1:2",
-          "kickoff": "Sat 07.11.2026 15:30",
-          "expected_xg": "1.70:2.69",
-          "exact": false,
-          "tendency": true,
-          "margin": false,
-          "kicktipp_points": 2
-        },
-        {
           "home": "Borussia Dortmund",
           "away": "SV 07 Elversberg",
           "pick": "2:1",
@@ -462,6 +563,30 @@
           "tendency": true,
           "margin": false,
           "kicktipp_points": 2
+        },
+        {
+          "home": "1. FSV Mainz 05",
+          "away": "FC Bayern München",
+          "pick": "1:3",
+          "actual": "1:2",
+          "kickoff": "Sat 07.11.2026 15:30",
+          "expected_xg": "1.70:2.69",
+          "exact": false,
+          "tendency": true,
+          "margin": false,
+          "kicktipp_points": 2
+        },
+        {
+          "home": "SC Paderborn 07",
+          "away": "Eintracht Frankfurt",
+          "pick": "1:1",
+          "actual": "2:2",
+          "kickoff": "Sat 07.11.2026 15:30",
+          "expected_xg": "1.50:1.20",
+          "exact": false,
+          "tendency": true,
+          "margin": true,
+          "kicktipp_points": 3
         },
         {
           "home": "VfB Stuttgart",
@@ -541,6 +666,18 @@
           "kicktipp_points": 0
         },
         {
+          "home": "SV Werder Bremen",
+          "away": "TSG Hoffenheim",
+          "pick": "3:2",
+          "actual": "2:0",
+          "kickoff": "Sat 31.10.2026 15:30",
+          "expected_xg": "1.98:1.82",
+          "exact": false,
+          "tendency": true,
+          "margin": false,
+          "kicktipp_points": 2
+        },
+        {
           "home": "Bayer 04 Leverkusen",
           "away": "VfB Stuttgart",
           "pick": "2:1",
@@ -575,18 +712,6 @@
           "tendency": false,
           "margin": false,
           "kicktipp_points": 0
-        },
-        {
-          "home": "SV Werder Bremen",
-          "away": "TSG Hoffenheim",
-          "pick": "3:2",
-          "actual": "2:0",
-          "kickoff": "Sat 31.10.2026 15:30",
-          "expected_xg": "1.98:1.82",
-          "exact": false,
-          "tendency": true,
-          "margin": false,
-          "kicktipp_points": 2
         },
         {
           "home": "FC Schalke 04",
@@ -666,24 +791,12 @@
           "kicktipp_points": 0
         },
         {
-          "home": "RB Leipzig",
-          "away": "SV 07 Elversberg",
-          "pick": "2:1",
-          "actual": "4:0",
+          "home": "SC Paderborn 07",
+          "away": "Hamburger SV",
+          "pick": "1:2",
+          "actual": "1:0",
           "kickoff": "Sat 24.10.2026 15:30",
-          "expected_xg": "1.95:1.10",
-          "exact": false,
-          "tendency": true,
-          "margin": false,
-          "kicktipp_points": 2
-        },
-        {
-          "home": "FC Augsburg",
-          "away": "1. FC Union Berlin",
-          "pick": "2:1",
-          "actual": "1:1",
-          "kickoff": "Sat 24.10.2026 15:30",
-          "expected_xg": "1.65:1.34",
+          "expected_xg": "1.30:1.36",
           "exact": false,
           "tendency": false,
           "margin": false,
@@ -714,12 +827,24 @@
           "kicktipp_points": 3
         },
         {
-          "home": "SC Paderborn 07",
-          "away": "Hamburger SV",
-          "pick": "1:2",
-          "actual": "1:0",
+          "home": "RB Leipzig",
+          "away": "SV 07 Elversberg",
+          "pick": "2:1",
+          "actual": "4:0",
           "kickoff": "Sat 24.10.2026 15:30",
-          "expected_xg": "1.30:1.36",
+          "expected_xg": "1.95:1.10",
+          "exact": false,
+          "tendency": true,
+          "margin": false,
+          "kicktipp_points": 2
+        },
+        {
+          "home": "FC Augsburg",
+          "away": "1. FC Union Berlin",
+          "pick": "2:1",
+          "actual": "1:1",
+          "kickoff": "Sat 24.10.2026 15:30",
+          "expected_xg": "1.65:1.34",
           "exact": false,
           "tendency": false,
           "margin": false,
@@ -791,30 +916,6 @@
           "kicktipp_points": 3
         },
         {
-          "home": "FC Schalke 04",
-          "away": "1. FSV Mainz 05",
-          "pick": "1:2",
-          "actual": "0:1",
-          "kickoff": "Sat 17.10.2026 15:30",
-          "expected_xg": "1.54:1.41",
-          "exact": false,
-          "tendency": true,
-          "margin": true,
-          "kicktipp_points": 3
-        },
-        {
-          "home": "SV Werder Bremen",
-          "away": "SC Paderborn 07",
-          "pick": "2:1",
-          "actual": "2:2",
-          "kickoff": "Sat 17.10.2026 15:30",
-          "expected_xg": "1.81:1.13",
-          "exact": false,
-          "tendency": false,
-          "margin": false,
-          "kicktipp_points": 0
-        },
-        {
           "home": "SV 07 Elversberg",
           "away": "FC Augsburg",
           "pick": "1:2",
@@ -825,6 +926,18 @@
           "tendency": false,
           "margin": false,
           "kicktipp_points": 0
+        },
+        {
+          "home": "FC Schalke 04",
+          "away": "1. FSV Mainz 05",
+          "pick": "1:2",
+          "actual": "0:1",
+          "kickoff": "Sat 17.10.2026 15:30",
+          "expected_xg": "1.54:1.41",
+          "exact": false,
+          "tendency": true,
+          "margin": true,
+          "kicktipp_points": 3
         },
         {
           "home": "1. FC Union Berlin",
@@ -845,6 +958,18 @@
           "actual": "1:0",
           "kickoff": "Sat 17.10.2026 15:30",
           "expected_xg": "1.95:1.40",
+          "exact": false,
+          "tendency": false,
+          "margin": false,
+          "kicktipp_points": 0
+        },
+        {
+          "home": "SV Werder Bremen",
+          "away": "SC Paderborn 07",
+          "pick": "2:1",
+          "actual": "2:2",
+          "kickoff": "Sat 17.10.2026 15:30",
+          "expected_xg": "1.81:1.13",
           "exact": false,
           "tendency": false,
           "margin": false,
@@ -940,18 +1065,6 @@
           "kicktipp_points": 0
         },
         {
-          "home": "1. FSV Mainz 05",
-          "away": "Bayer 04 Leverkusen",
-          "pick": "2:3",
-          "actual": "3:4",
-          "kickoff": "Sat 10.10.2026 15:30",
-          "expected_xg": "1.60:2.52",
-          "exact": false,
-          "tendency": true,
-          "margin": true,
-          "kicktipp_points": 3
-        },
-        {
           "home": "FC Augsburg",
           "away": "FC Bayern München",
           "pick": "2:3",
@@ -974,6 +1087,18 @@
           "tendency": false,
           "margin": false,
           "kicktipp_points": 0
+        },
+        {
+          "home": "1. FSV Mainz 05",
+          "away": "Bayer 04 Leverkusen",
+          "pick": "2:3",
+          "actual": "3:4",
+          "kickoff": "Sat 10.10.2026 15:30",
+          "expected_xg": "1.60:2.52",
+          "exact": false,
+          "tendency": true,
+          "margin": true,
+          "kicktipp_points": 3
         },
         {
           "home": "RB Leipzig",
@@ -1041,30 +1166,6 @@
           "kicktipp_points": 2
         },
         {
-          "home": "SV Werder Bremen",
-          "away": "FC Augsburg",
-          "pick": "2:3",
-          "actual": "3:2",
-          "kickoff": "Sat 19.09.2026 15:30",
-          "expected_xg": "1.37:2.05",
-          "exact": false,
-          "tendency": false,
-          "margin": false,
-          "kicktipp_points": 0
-        },
-        {
-          "home": "Hamburger SV",
-          "away": "1. FC Köln",
-          "pick": "1:2",
-          "actual": "2:1",
-          "kickoff": "Sat 19.09.2026 15:30",
-          "expected_xg": "1.97:1.18",
-          "exact": false,
-          "tendency": false,
-          "margin": false,
-          "kicktipp_points": 0
-        },
-        {
           "home": "Eintracht Frankfurt",
           "away": "SC Freiburg",
           "pick": "2:3",
@@ -1087,6 +1188,30 @@
           "tendency": true,
           "margin": true,
           "kicktipp_points": 3
+        },
+        {
+          "home": "Hamburger SV",
+          "away": "1. FC Köln",
+          "pick": "1:2",
+          "actual": "2:1",
+          "kickoff": "Sat 19.09.2026 15:30",
+          "expected_xg": "1.97:1.18",
+          "exact": false,
+          "tendency": false,
+          "margin": false,
+          "kicktipp_points": 0
+        },
+        {
+          "home": "SV Werder Bremen",
+          "away": "FC Augsburg",
+          "pick": "2:3",
+          "actual": "3:2",
+          "kickoff": "Sat 19.09.2026 15:30",
+          "expected_xg": "1.37:2.05",
+          "exact": false,
+          "tendency": false,
+          "margin": false,
+          "kicktipp_points": 0
         },
         {
           "home": "VfB Stuttgart",
@@ -1166,6 +1291,18 @@
           "kicktipp_points": 0
         },
         {
+          "home": "FC Augsburg",
+          "away": "Bayer 04 Leverkusen",
+          "pick": "4:3",
+          "actual": "2:2",
+          "kickoff": "Sat 12.09.2026 15:30",
+          "expected_xg": "2.02:2.18",
+          "exact": false,
+          "tendency": false,
+          "margin": false,
+          "kicktipp_points": 0
+        },
+        {
           "home": "Borussia Dortmund",
           "away": "SC Paderborn 07",
           "pick": "2:0",
@@ -1200,18 +1337,6 @@
           "tendency": true,
           "margin": false,
           "kicktipp_points": 2
-        },
-        {
-          "home": "FC Augsburg",
-          "away": "Bayer 04 Leverkusen",
-          "pick": "4:3",
-          "actual": "2:2",
-          "kickoff": "Sat 12.09.2026 15:30",
-          "expected_xg": "2.02:2.18",
-          "exact": false,
-          "tendency": false,
-          "margin": false,
-          "kicktipp_points": 0
         },
         {
           "home": "1. FSV Mainz 05",
@@ -1291,28 +1416,16 @@
           "kicktipp_points": 0
         },
         {
-          "home": "TSG Hoffenheim",
-          "away": "Borussia Dortmund",
-          "pick": "2:3",
-          "actual": "2:3",
+          "home": "SC Paderborn 07",
+          "away": "SC Freiburg",
+          "pick": "1:3",
+          "actual": "0:1",
           "kickoff": "Sat 05.09.2026 15:30",
-          "expected_xg": "0.93:2.08",
-          "exact": true,
-          "tendency": true,
-          "margin": true,
-          "kicktipp_points": 4
-        },
-        {
-          "home": "Bayer 04 Leverkusen",
-          "away": "1. FC Union Berlin",
-          "pick": "2:3",
-          "actual": "4:0",
-          "kickoff": "Sat 05.09.2026 15:30",
-          "expected_xg": "1.15:2.37",
+          "expected_xg": "1.13:2.00",
           "exact": false,
-          "tendency": false,
+          "tendency": true,
           "margin": false,
-          "kicktipp_points": 0
+          "kicktipp_points": 2
         },
         {
           "home": "Borussia Mönchengladbach",
@@ -1339,16 +1452,28 @@
           "kicktipp_points": 0
         },
         {
-          "home": "SC Paderborn 07",
-          "away": "SC Freiburg",
-          "pick": "1:3",
-          "actual": "0:1",
+          "home": "TSG Hoffenheim",
+          "away": "Borussia Dortmund",
+          "pick": "2:3",
+          "actual": "2:3",
           "kickoff": "Sat 05.09.2026 15:30",
-          "expected_xg": "1.13:2.00",
-          "exact": false,
+          "expected_xg": "0.93:2.08",
+          "exact": true,
           "tendency": true,
+          "margin": true,
+          "kicktipp_points": 4
+        },
+        {
+          "home": "Bayer 04 Leverkusen",
+          "away": "1. FC Union Berlin",
+          "pick": "2:3",
+          "actual": "4:0",
+          "kickoff": "Sat 05.09.2026 15:30",
+          "expected_xg": "1.15:2.37",
+          "exact": false,
+          "tendency": false,
           "margin": false,
-          "kicktipp_points": 2
+          "kicktipp_points": 0
         },
         {
           "home": "FC Schalke 04",
@@ -1428,6 +1553,18 @@
           "kicktipp_points": 0
         },
         {
+          "home": "1. FC Köln",
+          "away": "TSG Hoffenheim",
+          "pick": "1:2",
+          "actual": "3:2",
+          "kickoff": "Sat 29.08.2026 15:30",
+          "expected_xg": "1.02:2.31",
+          "exact": false,
+          "tendency": false,
+          "margin": false,
+          "kicktipp_points": 0
+        },
+        {
           "home": "RB Leipzig",
           "away": "Borussia Mönchengladbach",
           "pick": "3:1",
@@ -1458,18 +1595,6 @@
           "actual": "3:3",
           "kickoff": "Sat 29.08.2026 15:30",
           "expected_xg": "1.21:1.71",
-          "exact": false,
-          "tendency": false,
-          "margin": false,
-          "kicktipp_points": 0
-        },
-        {
-          "home": "1. FC Köln",
-          "away": "TSG Hoffenheim",
-          "pick": "1:2",
-          "actual": "3:2",
-          "kickoff": "Sat 29.08.2026 15:30",
-          "expected_xg": "1.02:2.31",
           "exact": false,
           "tendency": false,
           "margin": false,
@@ -1515,52 +1640,52 @@
     }
   ],
   "baseline_comparison": {
-    "total_games": 108,
+    "total_games": 117,
     "strategies": [
       {
         "id": "model",
         "label": "Unser Modell",
-        "kicktipp_points": 149,
-        "kicktipp_points_max": 432,
-        "kicktipp_points_avg": 1.38,
-        "games": 108,
+        "kicktipp_points": 159,
+        "kicktipp_points_max": 468,
+        "kicktipp_points_avg": 1.36,
+        "games": 117,
         "coverage_pct": 100.0
       },
       {
         "id": "home",
         "label": "Immer Heimsieg (2:1)",
-        "kicktipp_points": 136,
-        "kicktipp_points_max": 432,
-        "kicktipp_points_avg": 1.26,
-        "games": 108,
+        "kicktipp_points": 146,
+        "kicktipp_points_max": 468,
+        "kicktipp_points_avg": 1.25,
+        "games": 117,
         "coverage_pct": 100.0
       },
       {
         "id": "table",
         "label": "Bessere Tabellenform (PPG)",
-        "kicktipp_points": 137,
-        "kicktipp_points_max": 432,
+        "kicktipp_points": 149,
+        "kicktipp_points_max": 468,
         "kicktipp_points_avg": 1.27,
-        "games": 108,
+        "games": 117,
         "coverage_pct": 100.0
       },
       {
         "id": "form_xg",
         "label": "Bessere Form-xG",
-        "kicktipp_points": 112,
-        "kicktipp_points_max": 432,
-        "kicktipp_points_avg": 1.04,
-        "games": 108,
+        "kicktipp_points": 118,
+        "kicktipp_points_max": 468,
+        "kicktipp_points_avg": 1.01,
+        "games": 117,
         "coverage_pct": 100.0
       },
       {
         "id": "bookmaker",
         "label": "Buchmacher-Favorit (Bet365)",
-        "kicktipp_points": 107,
-        "kicktipp_points_max": 272,
-        "kicktipp_points_avg": 1.57,
-        "games": 68,
-        "coverage_pct": 63.0
+        "kicktipp_points": 120,
+        "kicktipp_points_max": 320,
+        "kicktipp_points_avg": 1.5,
+        "games": 80,
+        "coverage_pct": 68.4
       }
     ],
     "cumulative_by_matchday": [
@@ -1658,9 +1783,17 @@
         "home": 136,
         "table": 137,
         "form_xg": 112,
-        "bookmaker": 107
+        "bookmaker": 112
+      },
+      {
+        "matchday": 13,
+        "model": 159,
+        "home": 146,
+        "table": 149,
+        "form_xg": 118,
+        "bookmaker": 120
       }
     ]
   },
-  "generated_at": "2026-12-07T21:17:47.703837+00:00"
+  "generated_at": "2026-12-15T04:21:49.114264+00:00"
 }
